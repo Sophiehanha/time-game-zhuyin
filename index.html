@@ -1,0 +1,220 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>時間小達人</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#23354b;font:20px system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:18px}header,nav,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:30px;margin:0}button,input,select{font:inherit;border:1px solid #c8d5e5;border-radius:12px;padding:12px;background:white;color:inherit}button{cursor:pointer}button.primary{background:#245fc7;color:white;border:0}button:disabled{opacity:.4}article{background:white;border-radius:22px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #193c6610}.layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}svg{width:100%;max-height:340px;touch-action:none;user-select:none}input{width:95px;text-align:center}#question{font-size:25px;line-height:1.65}#fields{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}#feedback{min-height:60px;line-height:1.6}progress{width:100%;height:12px;accent-color:#245fc7}small{color:#586b83}nav{justify-content:space-between}.active{background:#e0edff;border-color:#245fc7} @media(max-width:650px){.layout{grid-template-columns:1fr}article{padding:16px}#question{font-size:21px}svg{max-height:260px}}
+/* Keep each character and its pronunciation together when lines wrap. */
+.zh-char {
+  display: inline-block;
+  position: relative;
+  padding-right: .63em;
+  white-space: nowrap;
+}
+.zh-reading {
+  position: absolute;
+  left: 2.65em;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 1em;
+  font: 400 .4em/1.04 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color: #52677f;
+}
+.zh-symbol {
+  position: relative;
+  display: block;
+  text-align: center;
+  width: 100%;
+}
+.zh-tone {
+  position: absolute;
+  left: 94%;
+  top: 0;
+  width: .56em;
+  height: .5em;
+  color: inherit;
+  touch-action: auto;
+}
+.zh-neutral {
+  display: block;
+  width: .26em;
+  height: .26em;
+  margin-bottom: .13em;
+  border-radius: 50%;
+  background: currentColor;
+}
+button.primary .zh-reading { color: inherit; }
+#question { line-height: 1.9; }
+button { line-height: 1.7; }
+#score, #number, #handLabel, small { line-height: 1.65; }
+body.hide-zh .zh-reading { display: none; }
+body.hide-zh .zh-char { padding-right: 0; }
+</style><main><header><h1>🕒 時間小達人</h1><span id="score"></span></header><p><select id="mode" aria-label="選擇題型"><option value="all">全部題型</option><option value="clock">時鐘操作</option><option value="grid">格數換算</option><option value="elapsed">經過時間</option><option value="story">生活閱讀題</option></select> <button onclick="restart()">重新練習</button> <button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()">全螢幕</button></p><button onclick="document.body.classList.toggle('hide-zh')">注音開關</button><p id="roundRules"><small>題庫 1,000 題 · 每回合 5 題 · 每題 20 分</small></p><progress id="progress"></progress><article><small id="number"></small><div class="layout"><section><div id="question"></div><div id="fields"></div><div class="tools"><button class="primary" onclick="check()">確認答案</button><button onclick="hint()">提示</button><button onclick="reveal()">看解答</button></div><p id="feedback" role="status"></p></section><section id="clockArea"><svg id="clock" viewBox="0 0 320 320" aria-label="可操作的時鐘"></svg><div class="tools" style="justify-content:center"><button id="hourBtn" onclick="choose('h')">時針（短）</button><button id="minuteBtn" onclick="choose('m')">分針（長）</button></div><div class="tools" style="justify-content:center;margin-top:8px"><button onclick="adjust(-1)">−</button><span id="handLabel"></span><button onclick="adjust(1)">＋</button></div><p style="text-align:center"><small>選擇指針，再拖動或點擊鐘面。也可用 ＋／− 微調。</small></p></section></div></article><nav><button id="prev" onclick="go(-1)">← 上一題</button><button id="next" onclick="go(1)">下一題 →</button></nav></main><script>
+const Q=[];function add(type,q,a,units,tip,ex){Q.push({type,q,a,units,tip,ex})}function clock(q,h,m,tip){add('clock',q,[h,m],[],tip,`短針指向 ${h} 點${m?'與下一個數字之間':''}，長針指向 ${m===0?12:m/5}。`)}
+clock('媽媽早上 10 時 30 分開始炒菜。請在時鐘上畫出開始時間。',10,30,'30 分是 6 大格，時針在 10 和 11 中間。');clock('哥哥下午 4 時開始寫作業。請調整時鐘。',4,0,'整點的分針指向 12。');clock('客運下午 1 時到站。請畫出到站時間。',1,0,'下午 1 時在鐘面上也是 1 點。');clock('妹妹早上 8 時 15 分到學校。',8,15,'15 分是 3 大格。');clock('晚上 7 時 45 分開始閱讀。',7,45,'45 分是 9 大格，短針接近 8。');
+add('grid','分針走了 1 圈，等於走了幾小格？',[60],['小格'],'每一大格有 5 小格。','12 × 5 = 60 小格，也就是 60 分鐘。');add('grid','分針走了 6 大格，經過幾分鐘？',[30],['分鐘'],'一大格是 5 分鐘。','6 × 5 = 30 分鐘。');add('grid','分針走了 2 圈，時針走了幾大格？',[2],['大格'],'分針每走一圈，時針走一大格。','2 圈是 2 小時，時針走 2 大格。');add('grid','分針走了 3 大格，等於幾小格？',[15],['小格'],'每大格有 5 小格。','3 × 5 = 15 小格。');add('grid','經過 45 分鐘，分針走了幾大格？',[9],['大格'],'每大格代表 5 分鐘。','45 分鐘就是 9 大格。');
+add('elapsed','媽媽從早上 10 時 30 分炒菜到 11 時 30 分。共花了幾小時？',[1],['小時'],'分鐘相同，比較小時。','10:30 → 11:30，經過 1 小時。');add('elapsed','哥哥下午 4 時開始寫作業，下午 6 時寫完。分針走了幾圈？共花幾小時？',[2,2],['圈','小時'],'每經過一小時，分針走一圈。','4 → 5 → 6，共 2 小時、2 圈。');add('elapsed','小米早上 8 時搭客運，下午 1 時到達。共花幾小時？',[5],['小時'],'先算到中午 12 時，再算到下午 1 時。','8 到 12 是 4 小時，再加 1 小時，共 5 小時。');add('elapsed','早上 9 時 45 分開始運動，10 時 15 分結束。經過幾分鐘？',[30],['分鐘'],'先算到 10 時整。','15 + 15 = 30 分鐘。');add('elapsed','下午 2 時 20 分開始看書，經過 40 分鐘。結束時間是？',[3,0],['時','分'],'20 + 40 = 60 分。','60 分鐘等於 1 小時，所以是下午 3 時整。');
+const story='欣欣早上 9 時 30 分開始做蛋糕。準備材料花 30 分鐘，混合材料時分針走 6 大格，烤蛋糕時分針也走 6 大格。';add('story',story+'<br><b>準備完材料是幾時幾分？</b>',[10,0],['時','分'],'9:30 再加 30 分鐘。','早上 10 時整。');add('story',story+'<br><b>混合材料花了幾分鐘？</b>',[30],['分鐘'],'6 大格，每格 5 分鐘。','6 × 5 = 30 分鐘。');add('story',story+'<br><b>混合完材料是幾時幾分？</b>',[10,30],['時','分'],'從準備完成的 10 時再加 30 分。','10:00 → 10:30。');add('story',story+'<br><b>烤好蛋糕是幾時幾分？</b>',[11,0],['時','分'],'從 10:30 再加 30 分鐘。','10:30 → 11:00。');add('story',story+'<br><b>從開始到烤好，共花幾小時幾分鐘？</b>',[1,30],['小時','分鐘'],'把三個步驟的時間加起來。','30 + 30 + 30 = 90 分鐘，也就是 1 小時 30 分鐘。');
+const questionCount = 5;
+const maxScore = 100;
+const pointsPerQuestion = maxScore / questionCount;
+
+function formatTime(total) {
+  const hour = Math.floor(total / 60) % 12 || 12;
+  const minute = total % 60;
+  return `${hour} 時 ${minute} 分`;
+}
+
+// The original five questions in each category are joined by 245 variations.
+for (let variant = 0; variant < 245; variant++) {
+  const hour = Math.floor(variant / 59) + 1;
+  const minute = variant % 59 + 1;
+  add('clock', `請把時鐘調到 ${hour} 時 ${minute} 分。`, [hour, minute], [],
+    '短針從整點往下一個數字走。長針從 12 開始，每小格是 1 分鐘。',
+    `答案是 ${hour} 時 ${minute} 分。長針從 12 走 ${minute} 小格。`);
+
+  const amount = Math.floor(variant / 5) + 1;
+  const gridVariations = [
+    [`分針走了 ${amount} 小格，經過幾分鐘？`, amount, '分鐘',
+      '每小格是 1 分鐘。', `${amount} 小格就是 ${amount} 分鐘。`],
+    [`分針走了 ${amount} 分鐘，共走幾小格？`, amount, '小格',
+      '每分鐘走 1 小格。', `${amount} 分鐘就是 ${amount} 小格。`],
+    [`分針走了 ${amount + 6} 大格，一共走了幾小格？`, (amount + 6) * 5, '小格',
+      '每大格有 5 小格。', `${amount + 6} × 5 = ${(amount + 6) * 5} 小格。`],
+    [`分針走了 ${amount * 5} 分鐘，共走幾大格？`, amount, '大格',
+      '每 5 分鐘走 1 大格。', `${amount * 5} ÷ 5 = ${amount} 大格。`],
+    [`分針走了 1 圈又 ${amount} 小格，經過幾分鐘？`, 60 + amount, '分鐘',
+      '1 圈是 60 分鐘，每小格是 1 分鐘。', `60 + ${amount} = ${60 + amount} 分鐘。`],
+  ];
+  const [question, answer, unit, tip, explanation] = gridVariations[variant % 5];
+  add('grid', question, [answer], [unit], tip, explanation);
+
+  const start = 7 * 60 + 5 * Math.floor(variant / 7);
+  const duration = 15 + 5 * (variant % 7);
+  const end = start + duration;
+  if (variant % 2 === 0) {
+    add('elapsed', `從早上 ${formatTime(start)} 到早上 ${formatTime(end)}，經過幾分鐘？`,
+      [duration], ['分鐘'], '可以從開始時間往後數到結束時間。',
+      `從 ${formatTime(start)} 到 ${formatTime(end)}，經過 ${duration} 分鐘。`);
+  } else {
+    add('elapsed', `早上 ${formatTime(start)} 開始，再過 ${duration} 分鐘是幾時幾分？`,
+      [Math.floor(end / 60), end % 60], ['時', '分'], '分鐘加到 60，就往下一個小時。',
+      `${formatTime(start)} 加 ${duration} 分鐘，就是 ${formatTime(end)}。`);
+  }
+
+  const storyStart = 8 * 60 + 5 * Math.floor(variant / 7);
+  const prep = 10 + 5 * (variant % 7);
+  const bake = 15 + 5 * (Math.floor(variant / 7) % 5);
+  const finished = storyStart + prep + bake;
+  const situation = `欣欣早上 ${formatTime(storyStart)} 開始做蛋糕。準備材料花 ${prep} 分鐘，烤蛋糕花 ${bake} 分鐘。`;
+  if (variant % 2 === 0) {
+    add('story', situation + '<br><b>從開始到烤好，共花幾分鐘？</b>',
+      [prep + bake], ['分鐘'], '把準備材料和烤蛋糕的時間加起來。',
+      `${prep} + ${bake} = ${prep + bake} 分鐘。`);
+  } else {
+    add('story', situation + '<br><b>蛋糕烤好時是幾時幾分？</b>',
+      [Math.floor(finished / 60), finished % 60], ['時', '分'],
+      '先加準備材料的時間，再加烤蛋糕的時間。',
+      `${formatTime(storyStart)} 加 ${prep + bake} 分鐘，就是 ${formatTime(finished)}。`);
+  }
+}
+
+function drawRound(pool) {
+  const shuffled = [...pool];
+  for (let index = 0; index < questionCount; index++) {
+    const pick = index + Math.floor(Math.random() * (shuffled.length - index));
+    [shuffled[index], shuffled[pick]] = [shuffled[pick], shuffled[index]];
+  }
+  return shuffled.slice(0, questionCount);
+}
+
+let list=[],i=0,states=[],h=12,m=0,hand='m';const $=id=>document.getElementById(id);
+function correctCount() {
+  return states.filter(state => state.correct).length;
+}
+function roundScore() {
+  return `${correctCount() * pointsPerQuestion} / ${maxScore} 分`;
+}
+function renderScore() {
+  $('score').textContent = `⭐ 得分 ${roundScore()}`;
+}
+function restart(){list=drawRound(Q.filter(q=>$('mode').value==='all'||q.type===$('mode').value));states=list.map(()=>({values:[],h:12,m:0,correct:false,revealed:false,msg:''}));i=0;render()}$('mode').onchange=restart;function render(){let q=list[i],s=states[i];h=s.h;m=s.m;$('question').innerHTML=q.q;$('number').textContent=`第 ${i+1} / ${list.length} 題`;$('progress').max=list.length;$('progress').value=i+1;renderScore();$('fields').innerHTML=q.units.map((u,j)=>`<label><input type="number" min="0" inputmode="numeric" aria-label="${u}" value="${s.values[j]??''}" oninput="states[i].values[${j}]=this.value"> ${u}</label>`).join('');$('clockArea').style.display=q.type==='clock'?'block':'none';$('feedback').textContent=s.msg;$('prev').disabled=i===0;$('next').textContent=i===list.length-1?'查看成績':'下一題 →';draw();choose('m')}
+function draw(){let p=(a,r)=>[160+Math.sin(a*Math.PI/180)*r,160-Math.cos(a*Math.PI/180)*r];let out='<circle cx="160" cy="160" r="150" fill="#fff" stroke="#a8bdd7" stroke-width="4"/>';for(let k=0;k<60;k++){let a=p(k*6,143),b=p(k*6,k%5===0?132:138);out+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#52677f" stroke-width="${k%5===0?3:1}"/>`}for(let k=1;k<=12;k++){let a=p(k*30,112);out+=`<text x="${a[0]}" y="${a[1]}" text-anchor="middle" dominant-baseline="central" font-size="24" fill="#23354b">${k}</text>`}for(let [a,r,c,w] of [[h*30+m*.5,70,'#dc7932',9],[m*6,100,'#245fc7',6]]){let b=p(a,r);out+=`<line x1="160" y1="160" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`} $('clock').innerHTML=out+'<circle cx="160" cy="160" r="7" fill="#23354b"/>'}function choose(v){hand=v;$('hourBtn').className=v==='h'?'active':'';$('minuteBtn').className=v==='m'?'active':'';$('handLabel').textContent=v==='h'?'調整短針':'調整長針'}function save(){states[i].h=h;states[i].m=m;draw()}function adjust(d){if(hand==='h')h=(h-1+d+12)%12+1;else m=(m+d+60)%60;save()}function point(e){let r=$('clock').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320-160,y=(e.clientY-r.top)/r.height*320-160,a=(Math.atan2(x,-y)*180/Math.PI+360)%360;if(hand==='h')h=((Math.round((a-m*.5)/30)%12+12)%12)||12;else m=Math.round(a/6)%60;save()}$('clock').onpointerdown=e=>{$('clock').setPointerCapture(e.pointerId);point(e)};$('clock').onpointermove=e=>{if($('clock').hasPointerCapture(e.pointerId))point(e)};function msg(t){states[i].msg=t;$('feedback').textContent=t}function check(){let q=list[i],s=states[i],v=q.type==='clock'?[h,m]:s.values;if(q.a.every((a,j)=>v[j]!==''&&v[j]!=null&&Number(v[j])===a)){if(!s.revealed)s.correct=true;msg('🎉 答對了！'+q.ex);renderScore()}else msg('再試一次！可以先看看提示。')}function hint(){msg('💡 '+list[i].tip)}function reveal(){let q=list[i],s=states[i];s.revealed=true;if(q.type==='clock'){[h,m]=q.a;save()}msg('解答：'+q.ex+'（查看解答後不再計分）')}function go(d){if(i+d>=list.length){msg(`本回合得分 ${roundScore()}，答對 ${correctCount()} / ${list.length} 題。可以回到前面的題目繼續練習。`);return}i=Math.max(0,i+d);render()}restart();
+const phonetics = {"一": "ㄧ", "三": "ㄙㄢ", "上": "ㄕㄤˋ", "下": "ㄒㄧㄚˋ", "不": "ㄅㄨˋ", "中": "ㄓㄨㄥ", "之": "ㄓ", "也": "ㄧㄝˇ", "了": "˙ㄌㄜ", "人": "ㄖㄣˊ", "代": "ㄉㄞˋ", "以": "ㄧˇ", "作": "ㄗㄨㄛˋ", "來": "ㄌㄞˊ", "個": "˙ㄍㄜ", "做": "ㄗㄨㄛˋ", "備": "ㄅㄟˋ", "先": "ㄒㄧㄢ", "全": "ㄑㄩㄢˊ", "共": "ㄍㄨㄥˋ", "再": "ㄗㄞˋ", "出": "ㄔㄨ", "分": "ㄈㄣ", "到": "ㄉㄠˋ", "前": "ㄑㄧㄢˊ", "加": "ㄐㄧㄚ", "動": "ㄉㄨㄥˋ", "午": "ㄨˇ", "可": "ㄎㄜˇ", "合": "ㄏㄜˊ", "同": "ㄊㄨㄥˊ", "向": "ㄒㄧㄤˋ", "和": "ㄏㄜˊ", "哥": "ㄍㄜ", "回": "ㄏㄨㄟˊ", "圈": "ㄑㄩㄢ", "在": "ㄗㄞˋ", "型": "ㄒㄧㄥˊ", "大": "ㄉㄚˋ", "好": "ㄏㄠˇ", "妹": "ㄇㄟˋ", "始": "ㄕˇ", "媽": "ㄇㄚ", "字": "ㄗˋ", "學": "ㄒㄩㄝˊ", "完": "ㄨㄢˊ", "客": "ㄎㄜˋ", "寫": "ㄒㄧㄝˇ", "對": "ㄉㄨㄟˋ", "小": "ㄒㄧㄠˇ", "就": "ㄐㄧㄡˋ", "幕": "ㄇㄨˋ", "幾": "ㄐㄧˇ", "後": "ㄏㄡˋ", "從": "ㄘㄨㄥˊ", "微": "ㄨㄟˊ", "成": "ㄔㄥˊ", "或": "ㄏㄨㄛˋ", "所": "ㄙㄨㄛˇ", "把": "ㄅㄚˇ", "拖": "ㄊㄨㄛ", "指": "ㄓˇ", "接": "ㄐㄧㄝ", "提": "ㄊㄧˊ", "換": "ㄏㄨㄢˋ", "搭": "ㄉㄚ", "擇": "ㄗㄜˊ", "擊": "ㄐㄧ", "操": "ㄘㄠ", "整": "ㄓㄥˇ", "數": "ㄕㄨˋ", "料": "ㄌㄧㄠˋ", "新": "ㄒㄧㄣ", "於": "ㄩˊ", "早": "ㄗㄠˇ", "是": "ㄕˋ", "時": "ㄕˊ", "晚": "ㄨㄢˇ", "書": "ㄕㄨ", "有": "ㄧㄡˇ", "材": "ㄘㄞˊ", "束": "ㄕㄨˋ", "查": "ㄔㄚˊ", "校": "ㄒㄧㄠˋ", "格": "ㄍㄜˊ", "案": "ㄢˋ", "業": "ㄧㄝˋ", "次": "ㄘˋ", "欣": "ㄒㄧㄣ", "步": "ㄅㄨˋ", "每": "ㄇㄟˇ", "比": "ㄅㄧˇ", "活": "ㄏㄨㄛˊ", "混": "ㄏㄨㄣˋ", "準": "ㄓㄨㄣˇ", "炒": "ㄔㄠˇ", "烤": "ㄎㄠˇ", "生": "ㄕㄥ", "用": "ㄩㄥˋ", "畫": "ㄏㄨㄚˋ", "的": "˙ㄉㄜ", "目": "ㄇㄨˋ", "相": "ㄒㄧㄤ", "看": "ㄎㄢˋ", "短": "ㄉㄨㄢˇ", "確": "ㄑㄩㄝˋ", "示": "ㄕˋ", "站": "ㄓㄢˋ", "第": "ㄉㄧˋ", "等": "ㄉㄥˇ", "答": "ㄉㄚˊ", "算": "ㄙㄨㄢˋ", "米": "ㄇㄧˇ", "糕": "ㄍㄠ", "結": "ㄐㄧㄝˊ", "經": "ㄐㄧㄥ", "練": "ㄌㄧㄢˋ", "績": "ㄐㄧ", "繼": "ㄐㄧˋ", "續": "ㄒㄩˋ", "習": "ㄒㄧˊ", "與": "ㄩˇ", "花": "ㄏㄨㄚ", "菜": "ㄘㄞˋ", "蛋": "ㄉㄢˋ", "螢": "ㄧㄥˊ", "表": "ㄅㄧㄠˇ", "解": "ㄐㄧㄝˇ", "計": "ㄐㄧˋ", "試": "ㄕˋ", "認": "ㄖㄣˋ", "調": "ㄊㄧㄠˊ", "請": "ㄑㄧㄥˇ", "讀": "ㄉㄨˊ", "走": "ㄗㄡˇ", "起": "ㄑㄧˇ", "較": "ㄐㄧㄠˋ", "近": "ㄐㄧㄣˋ", "運": "ㄩㄣˋ", "過": "ㄍㄨㄛˋ", "達": "ㄉㄚˊ", "選": "ㄒㄩㄢˇ", "部": "ㄅㄨˋ", "重": "ㄔㄨㄥˊ", "針": "ㄓㄣ", "鐘": "ㄓㄨㄥ", "長": "ㄔㄤˊ", "開": "ㄎㄞ", "間": "ㄐㄧㄢ", "閱": "ㄩㄝˋ", "面": "ㄇㄧㄢˋ", "題": "ㄊㄧˊ", "驟": "ㄓㄡˋ", "點": "ㄉㄧㄢˇ"};
+Object.assign(phonetics, { 又: 'ㄧㄡˋ', 庫: 'ㄎㄨˋ', 得: 'ㄉㄜˊ', 往: 'ㄨㄤˇ', 本: 'ㄅㄣˇ', 注: 'ㄓㄨˋ', 音: 'ㄧㄣ', 關: 'ㄍㄨㄢ' });
+
+const tonePaths = {
+  'ˊ': 'M1 5L6 1',
+  'ˇ': 'M1 1.5L3.5 5L6 1.5',
+  'ˋ': 'M1 1L6 5',
+};
+
+function makeTone(tone) {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const mark = document.createElementNS(svgNS, 'svg');
+  mark.setAttribute('class', 'zh-tone');
+  mark.setAttribute('viewBox', '0 0 7 6');
+  const stroke = document.createElementNS(svgNS, 'path');
+  stroke.setAttribute('d', tonePaths[tone]);
+  stroke.setAttribute('fill', 'none');
+  stroke.setAttribute('stroke', 'currentColor');
+  stroke.setAttribute('stroke-width', '1.5');
+  stroke.setAttribute('stroke-linecap', 'round');
+  stroke.setAttribute('stroke-linejoin', 'round');
+  mark.append(stroke);
+  return mark;
+}
+
+function annotatedCharacter(character, pronunciation) {
+  const pair = document.createElement('span');
+  pair.className = 'zh-char';
+  const reading = document.createElement('span');
+  reading.className = 'zh-reading';
+  reading.setAttribute('aria-hidden', 'true');
+
+  if (pronunciation.startsWith('˙')) {
+    const dot = document.createElement('span');
+    dot.className = 'zh-neutral';
+    reading.append(dot);
+  }
+
+  const symbols = pronunciation.match(/[ㄅ-ㄩ]/g);
+  const tone = pronunciation.at(-1);
+  symbols.forEach((letter, index) => {
+    const symbol = document.createElement('span');
+    symbol.className = 'zh-symbol';
+    symbol.textContent = letter;
+    if (index === symbols.length - 1 && tone in tonePaths) {
+      symbol.append(makeTone(tone));
+    }
+    reading.append(symbol);
+  });
+  pair.append(character, reading);
+  return pair;
+}
+
+function annotate(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+
+  for (const node of nodes) {
+    if (node.parentElement.closest('.zh-char, script, style, select, svg') ||
+        !/[一-龯]/.test(node.data)) continue;
+
+    const fragment = document.createDocumentFragment();
+    const text = node.data;
+    for (let index = 0; index < text.length;) {
+      const character = String.fromCodePoint(text.codePointAt(index));
+      let pronunciation = phonetics[character];
+      const previous = text[index - 1];
+      if ('媽哥妹'.includes(character) && previous === character) {
+        pronunciation = '˙' + pronunciation.replace(/[ˊˇˋ]/g, '');
+      }
+      if (character === '了' && previous === '為') pronunciation = 'ㄌㄧㄠˇ';
+      fragment.append(pronunciation ? annotatedCharacter(character, pronunciation) : character);
+      index += character.length;
+    }
+    node.replaceWith(fragment);
+  }
+}
+const observer=new MutationObserver(()=>{observer.disconnect();annotate(document.querySelector('main'));observer.observe(document.querySelector('main'),{childList:true,subtree:true,characterData:true});});annotate(document.querySelector('main'));observer.observe(document.querySelector('main'),{childList:true,subtree:true,characterData:true});
+</script></html>
