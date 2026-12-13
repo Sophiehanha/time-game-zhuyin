@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>時間小達人</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#23354b;font:20px system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:18px}header,nav,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:30px;margin:0}button,input,select{font:inherit;border:1px solid #c8d5e5;border-radius:12px;padding:12px;background:white;color:inherit}button{cursor:pointer}button.primary{background:#245fc7;color:white;border:0}button:disabled{opacity:.4}article{background:white;border-radius:22px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #193c6610}.layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}svg{width:100%;max-height:340px;touch-action:none;user-select:none}input{width:95px;text-align:center}#question{font-size:25px;line-height:1.65}#fields{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}#feedback{min-height:60px;line-height:1.6}progress{width:100%;height:12px;accent-color:#245fc7}small{color:#586b83}nav{justify-content:space-between}.active{background:#e0edff;border-color:#245fc7} @media(max-width:650px){.layout{grid-template-columns:1fr}article{padding:16px}#question{font-size:21px}svg{max-height:260px}}
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>時間小達人</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#23354b;font:20px system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:18px}header,nav,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:30px;margin:0}button,input,select{font:inherit;border:1px solid #c8d5e5;border-radius:8px;padding:12px;background:white;color:inherit}button{cursor:pointer}button.primary{background:#245fc7;color:white;border:0}button:disabled{opacity:.4}article{background:white;border-radius:8px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #193c6610}.layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}svg{width:100%;max-height:340px;touch-action:none;user-select:none}input{width:95px;text-align:center}#question{font-size:25px;line-height:1.65}#fields{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}#feedback{min-height:60px;line-height:1.6}progress{width:100%;height:12px;accent-color:#245fc7}small{color:#586b83}nav{justify-content:space-between}.active{background:#e0edff;border-color:#245fc7} @media(max-width:650px){.layout{grid-template-columns:1fr}article{padding:16px}#question{font-size:21px}svg{max-height:260px}}
 /* Keep each character and its pronunciation together when lines wrap. */
 .zh-char {
   display: inline-block;
@@ -70,7 +70,7 @@ header {
   isolation: isolate;
   overflow: hidden;
   gap: 12px;
-  border-radius: 26px;
+  border-radius:8px;
   padding: clamp(16px, 3vw, 28px);
   background: linear-gradient(115deg, #4f2c9d, #6241bc 64%, #5134a1);
   color: white;
@@ -94,7 +94,7 @@ header .zh-reading { color: #fff2c6; }
 #score {
   color: #543817;
   background: #ffe39a;
-  border-radius: 16px;
+  border-radius:8px;
   padding: .3em .55em;
   font-weight: 750;
   line-height: 1.7;
@@ -109,11 +109,11 @@ small { color: #4c396d; font-size: .83em; }
   color: #482988;
   font-weight: 750;
   padding: .24em .6em;
-  border-radius: 13px;
+  border-radius:8px;
 }
 article {
   border: 2px solid #e6d9ff;
-  border-radius: 28px;
+  border-radius:8px;
   padding: clamp(16px, 3vw, 30px);
   box-shadow: 0 6px 0 #e5d7f8, 0 12px 32px #4e347412;
 }
@@ -121,13 +121,13 @@ article {
 #question { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.86; margin-top: 8px; font-weight: 650; }
 #feedback { line-height: 1.8; margin: 14px 0 0; }
 #feedback:empty { display: none; }
-#feedback:not(:empty) { background: #fff4cf; border-radius: 16px; padding: 12px 14px; }
-#clockArea { background: #ebfbf4; border: 2px solid #b9e8d9; border-radius: 24px; padding: 12px; }
+#feedback:not(:empty) { background: #fff4cf; border-radius:8px; padding: 12px 14px; }
+#clockArea { background: #ebfbf4; border: 2px solid #b9e8d9; border-radius:8px; padding: 12px; }
 #clockArea > p { margin: 10px 0 0; }
 button, input, select {
   font-weight: 650;
   border: 2px solid #c8b6ec;
-  border-radius: 15px;
+  border-radius:8px;
   min-height: 48px;
   padding: .35em .58em;
 }
@@ -184,7 +184,8 @@ html.fit-game main {
   .fit-game .layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
 
-</style><main><header><h1>🕒 時間小達人</h1><span id="score"></span></header><div class="game-controls"><select id="mode" aria-label="選擇題型"><option value="all">全部題型</option><option value="clock">時鐘操作</option><option value="grid">格數換算</option><option value="elapsed">經過時間</option><option value="story">生活閱讀題</option></select> <button onclick="restart()">重新練習</button> <span class="display-controls"><button id="displayButton" type="button" aria-pressed="false">全螢幕</button><button onclick="document.body.classList.toggle('hide-zh')">注音開關</button></span></div><p id="roundRules"><small>題庫 1,000 題 · 每回合 5 題 · 每題 20 分</small></p><progress id="progress"></progress><article><small id="number"></small><div class="layout"><section><div id="question"></div><div id="fields"></div><div class="tools"><button class="primary" onclick="check()">確認答案</button><button onclick="hint()">提示</button><button onclick="reveal()">看解答</button></div><p id="feedback" role="status"></p></section><section id="clockArea"><svg id="clock" viewBox="0 0 320 320" aria-label="可操作的時鐘"></svg><div class="tools" style="justify-content:center"><button id="hourBtn" onclick="choose('h')">時針（短）</button><button id="minuteBtn" onclick="choose('m')">分針（長）</button></div><div class="tools" style="justify-content:center;margin-top:8px"><button onclick="adjust(-1)">−</button><span id="handLabel"></span><button onclick="adjust(1)">＋</button></div><p style="text-align:center"><small>選擇指針，再拖動或點擊鐘面。也可用 ＋／− 微調。</small></p></section></div></article><nav><button id="prev" onclick="go(-1)">← 上一題</button><button id="next" onclick="go(1)">下一題 →</button></nav></main><script>
+.layout.text-question { grid-template-columns: minmax(0, 1fr); }
+</style><main><header><h1>🕒 時間小達人</h1><span id="score"></span></header><div class="game-controls"><select id="mode" aria-label="選擇題型"><option value="all">全部題型</option><option value="clock">時鐘操作</option><option value="grid">格數換算</option><option value="elapsed">經過時間</option><option value="story">生活閱讀題</option></select> <button onclick="restart()">重新練習</button> <span class="display-controls"><button id="displayButton" type="button" aria-pressed="false">全螢幕</button><button onclick="document.body.classList.toggle('hide-zh')">注音開關</button></span></div><p id="roundRules"><small>題庫 1,000 題 · 每回合 5 題 · 每題 20 分</small></p><progress id="progress"></progress><article><small id="number"></small><div id="questionLayout" class="layout"><section><div id="question"></div><div id="fields"></div><div class="tools"><button class="primary" onclick="check()">確認答案</button><button onclick="hint()">提示</button><button onclick="reveal()">看解答</button></div><p id="feedback" role="status"></p></section><section id="clockArea"><svg id="clock" viewBox="0 0 320 320" aria-label="可操作的時鐘"></svg><div class="tools" style="justify-content:center"><button id="hourBtn" onclick="choose('h')">時針（短）</button><button id="minuteBtn" onclick="choose('m')">分針（長）</button></div><div class="tools" style="justify-content:center;margin-top:8px"><button onclick="adjust(-1)">−</button><span id="handLabel"></span><button onclick="adjust(1)">＋</button></div><p style="text-align:center"><small>選擇指針，再拖動或點擊鐘面。也可用 ＋／− 微調。</small></p></section></div></article><nav><button id="prev" onclick="go(-1)">← 上一題</button><button id="next" onclick="go(1)">下一題 →</button></nav></main><script>
 const Q=[];function add(type,q,a,units,tip,ex){Q.push({type,q,a,units,tip,ex})}function clock(q,h,m,tip){add('clock',q,[h,m],[],tip,`短針指向 ${h} 點${m?'與下一個數字之間':''}，長針指向 ${m===0?12:m/5}。`)}
 clock('媽媽早上 10 時 30 分開始炒菜。請在時鐘上畫出開始時間。',10,30,'30 分是 6 大格，時針在 10 和 11 中間。');clock('哥哥下午 4 時開始寫作業。請調整時鐘。',4,0,'整點的分針指向 12。');clock('客運下午 1 時到站。請畫出到站時間。',1,0,'下午 1 時在鐘面上也是 1 點。');clock('妹妹早上 8 時 15 分到學校。',8,15,'15 分是 3 大格。');clock('晚上 7 時 45 分開始閱讀。',7,45,'45 分是 9 大格，短針接近 8。');
 add('grid','分針走了 1 圈，等於走了幾小格？',[60],['小格'],'每一大格有 5 小格。','12 × 5 = 60 小格，也就是 60 分鐘。');add('grid','分針走了 6 大格，經過幾分鐘？',[30],['分鐘'],'一大格是 5 分鐘。','6 × 5 = 30 分鐘。');add('grid','分針走了 2 圈，時針走了幾大格？',[2],['大格'],'分針每走一圈，時針走一大格。','2 圈是 2 小時，時針走 2 大格。');add('grid','分針走了 3 大格，等於幾小格？',[15],['小格'],'每大格有 5 小格。','3 × 5 = 15 小格。');add('grid','經過 45 分鐘，分針走了幾大格？',[9],['大格'],'每大格代表 5 分鐘。','45 分鐘就是 9 大格。');
@@ -273,7 +274,7 @@ function roundScore() {
 function renderScore() {
   $('score').textContent = `⭐ 得分 ${roundScore()}`;
 }
-function restart(){list=drawRound(Q.filter(q=>$('mode').value==='all'||q.type===$('mode').value));states=list.map(()=>({values:[],h:12,m:0,correct:false,revealed:false,msg:''}));i=0;render()}$('mode').onchange=restart;function render(){let q=list[i],s=states[i];h=s.h;m=s.m;$('question').innerHTML=q.q;$('number').textContent=`第 ${i+1} / ${list.length} 題`;$('progress').max=list.length;$('progress').value=i+1;renderScore();$('fields').innerHTML=q.units.map((u,j)=>`<label><input type="number" min="0" inputmode="numeric" aria-label="${u}" value="${s.values[j]??''}" oninput="states[i].values[${j}]=this.value"> ${u}</label>`).join('');$('clockArea').style.display=q.type==='clock'?'block':'none';$('feedback').textContent=s.msg;$('prev').disabled=i===0;$('next').textContent=i===list.length-1?'查看成績':'下一題 →';draw();choose('m')}
+function restart(){list=drawRound(Q.filter(q=>$('mode').value==='all'||q.type===$('mode').value));states=list.map(()=>({values:[],h:12,m:0,correct:false,revealed:false,msg:''}));i=0;render()}$('mode').onchange=restart;function render(){let q=list[i],s=states[i];h=s.h;m=s.m;$('question').innerHTML=q.q;$('number').textContent=`第 ${i+1} / ${list.length} 題`;$('progress').max=list.length;$('progress').value=i+1;renderScore();$('fields').innerHTML=q.units.map((u,j)=>`<label><input type="number" min="0" inputmode="numeric" aria-label="${u}" value="${s.values[j]??''}" oninput="states[i].values[${j}]=this.value"> ${u}</label>`).join('');$('clockArea').style.display=q.type==='clock'?'block':'none';$('questionLayout').classList.toggle('text-question',q.type!=='clock');$('feedback').textContent=s.msg;$('prev').disabled=i===0;$('next').textContent=i===list.length-1?'查看成績':'下一題 →';draw();choose('m')}
 function draw(){let p=(a,r)=>[160+Math.sin(a*Math.PI/180)*r,160-Math.cos(a*Math.PI/180)*r];let out='<circle cx="160" cy="160" r="150" fill="#fff" stroke="#a8bdd7" stroke-width="4"/>';for(let k=0;k<60;k++){let a=p(k*6,143),b=p(k*6,k%5===0?132:138);out+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#52677f" stroke-width="${k%5===0?3:1}"/>`}for(let k=1;k<=12;k++){let a=p(k*30,112);out+=`<text x="${a[0]}" y="${a[1]}" text-anchor="middle" dominant-baseline="central" font-size="24" fill="#23354b">${k}</text>`}for(let [a,r,c,w] of [[h*30+m*.5,70,'#dc7932',9],[m*6,100,'#245fc7',6]]){let b=p(a,r);out+=`<line x1="160" y1="160" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`} $('clock').innerHTML=out+'<circle cx="160" cy="160" r="7" fill="#23354b"/>'}function choose(v){hand=v;$('hourBtn').className=v==='h'?'active':'';$('minuteBtn').className=v==='m'?'active':'';$('handLabel').textContent=v==='h'?'調整短針':'調整長針'}function save(){states[i].h=h;states[i].m=m;draw()}function adjust(d){if(hand==='h')h=(h-1+d+12)%12+1;else m=(m+d+60)%60;save()}function point(e){const clock = $('clock');
   const screen = clock.createSVGPoint();
   screen.x = e.clientX;
